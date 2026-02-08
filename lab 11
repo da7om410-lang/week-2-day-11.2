@@ -1,0 +1,32 @@
+import pandas as pd
+import numpy as np
+
+# 1) Load numeric data with outliers
+df = pd.read_csv("/mnt/data/day11_income.csv")
+
+# نفترض أن العمود اسمه income (عدّل إذا مختلف)
+s = df["income"]
+
+# 2) Implement percentile capping (winsorization)
+def winsorize_series(s, lower_q=0.05, upper_q=0.95):
+    lower = s.quantile(lower_q)
+    upper = s.quantile(upper_q)
+    return s.clip(lower, upper)
+
+# 3) Implement removal strategy (remove upper tail)
+def remove_upper_tail(s, upper_q=0.95):
+    upper = s.quantile(upper_q)
+    return s[s <= upper]
+
+# تطبيق الطريقتين
+winsorized = winsorize_series(s)
+removed = remove_upper_tail(s)
+
+# 4) Compare summary stats before/after
+summary = pd.DataFrame({
+    "original": s.describe(),
+    "winsorized": winsorized.describe(),
+    "removed": removed.describe()
+})
+
+print(summary)
